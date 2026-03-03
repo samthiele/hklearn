@@ -26,6 +26,17 @@ share/python-wheels/
 *.egg
 MANIFEST
 
+# test / example data
+MyCoolModels.mset 
+MyDataStack.stack 
+
+# VS Code
+.vscode
+.vscode/*
+
+# Mac annoyances
+*.DS_Store
+
 # PyInstaller
 #  Usually these files are written by a python script from a template
 #  before PyInstaller builds the exe, so as to inject date/other infos into it.
