@@ -16,18 +16,48 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-
-      - name: Install dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install pytest
-          pip install hylite
-          pip install git+https://github.com/samthiele/hycore.git
-          pip install .
-
+          cache: pip
+          cache-dependency-path: |
+            setup.py
+            .github/actions/setup-env/action.yml
+      - uses: ./.github/actions/setup-env
       - name: Run tests
         run: python -m pytest tests/ --tb=short -q
+
+  docs:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: |
+            setup.py
+            .github/actions/setup-env/action.yml
+      - uses: ./.github/actions/setup-env
+        with:
+          extras: pdoc==12.3.0
+      - run: pdoc ./hklearn -o docs/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs/
+
+  deploy:
+    needs: docs
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
