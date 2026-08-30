@@ -50,8 +50,8 @@ def shed(tmpdir):
                 
             S.addHSI(s,"Blocks","Sample%d"%(i+1),ss)
             
-            # add an additional mask
-            mask = hylite.HyImage( np.full( (ss.xdim(), ss.ydim(), 1), True ) )
+            # add an additional mask (uint8 — ENVI has no native bool)
+            mask = hylite.HyImage( np.full( (ss.xdim(), ss.ydim(), 1), True, dtype=np.uint8 ) )
             mask.data[0:10,0:10,:] = False
             mask.data[np.random.randint(0, ss.xdim(), size=100),
                         np.random.randint(0, ss.ydim(), size=100),
